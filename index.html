@@ -1,1 +1,46 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SEO Content Optimizer</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;background:#0d1117;color:#e6edf3;max-width:720px;margin:auto;padding:2rem}h1{color:#58a6ff}a{color:#58a6ff}input,textarea{width:100%;padding:.5rem;margin:.2rem 0}button{background:#1f6feb;color:#fff;border:0;padding:.6rem 1rem;border-radius:8px}#out{margin-top:1rem;background:#161b22;padding:1rem;border-radius:8px;white-space:pre-wrap}</style></head><body><h1>📈 SEO Content Optimizer</h1><p>Score your content for a target keyword.</p><input id="k" placeholder="Target keyword"><textarea id="t" rows="5" placeholder="Paste page content..."></textarea><button onclick="go()">Score</button><div id="out"></div><script>function go(){const k=document.getElementById('k').value.toLowerCase(),t=document.getElementById('t').value.toLowerCase();const w=t.split(/\s+/).length,c=k?t.split(k).length-1:0,d=w?((c/w)*100).toFixed(1):0;let tips=[];if(d<0.5)tips.push('Increase keyword usage');if(d>3)tips.push('Keyword stuffing risk — reduce density');if(w<300)tips.push('Add content: aim for 600+ words');if(!t.includes('http'))tips.push('Add internal/external links');document.getElementById('out').textContent=`Words: ${w}\nKeyword occurrences: ${c} (${d}%)\nScore: ${Math.max(0,100-tips.length*20)}/100\n\nRecommendations:\n${tips.length?tips.map(x=>'• '+x).join('\n'):'• Looks great!'}\n\nFull SEO audit of your site: commercial@ziontechgroup.com`}</script><p><a href="https://ziontechgroup.com/apps/">← Zion App Network</a> · <a href="https://github.com/Zion-support/seo-content-optimizer">GitHub</a> · <a href="https://ziontechgroup.com/ai-social-manager/">Social Manager</a></p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO Content Optimizer</title>
+  <meta name="description" content="Check how often a target keyword appears in your draft and review a few basic on-page signals.">
+  <link rel="canonical" href="https://ziontechgroup.com/seo-content-optimizer/">
+  <link rel="alternate" hreflang="en" href="https://ziontechgroup.com/seo-content-optimizer/">
+  <link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/seo-content-optimizer/pt/">
+  <link rel="alternate" hreflang="es" href="https://ziontechgroup.com/seo-content-optimizer/es/">
+  <link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/seo-content-optimizer/fr/">
+  <link rel="alternate" hreflang="de" href="https://ziontechgroup.com/seo-content-optimizer/de/">
+  <link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/seo-content-optimizer/">
+  <link rel="stylesheet" href="assets/optimizer.css">
+  <script src="assets/optimizer.js" defer></script>
+</head>
+<body>
+  <nav aria-label="Languages">
+    <ul class="languages">
+      <li><a href="./" lang="en" hreflang="en" aria-current="page">English</a></li>
+      <li><a href="pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li>
+      <li><a href="es/" lang="es" hreflang="es">Español</a></li>
+      <li><a href="fr/" lang="fr" hreflang="fr">Français</a></li>
+      <li><a href="de/" lang="de" hreflang="de">Deutsch</a></li>
+    </ul>
+  </nav>
+  <main>
+    <h1>📈 SEO Content Optimizer</h1>
+    <p>Check how often a target keyword appears in your draft and review a few basic on-page signals.</p>
+    <p class="note">This is a heuristic, not an SEO audit or ranking prediction. It counts case-insensitive text matches, including parts of words, and treats “http” as a simple link indicator. Your text stays in this browser.</p>
+    <label for="k">Target keyword</label>
+    <input id="k" type="text" placeholder="Target keyword">
+    <label for="t">Page content</label>
+    <textarea id="t" rows="5" placeholder="Paste page content…"></textarea>
+    <button id="run" type="button">Score</button>
+    <div id="out" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script id="seo-copy" type="application/json">{"words":"Words","hits":"Keyword occurrences","score":"Score","recs":"Recommendations","good":"Looks great!","densityLow":"Increase keyword usage","densityHigh":"Keyword stuffing risk — reduce density","short":"Add content: aim for 600+ words","links":"Add internal/external links","contact":"Full SEO audit of your site:"}</script>
+  </main>
+  <footer>
+    <a href="https://ziontechgroup.com/zion-app-network/directory-en.html" hreflang="en">← Back to the App Network directory</a>
+    <a href="https://github.com/Zion-support/seo-content-optimizer" hreflang="en">GitHub</a>
+    <a href="https://ziontechgroup.com/ai-social-manager/" hreflang="en">Social Manager</a>
+  </footer>
+</body>
+</html>

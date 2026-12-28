@@ -14,6 +14,7 @@ APP = '/seo-content-optimizer/'
 LOCALES = {'en': 'en', 'pt': 'pt-BR', 'es': 'es', 'fr': 'fr', 'de': 'de'}
 ROUTES = {code: APP + ('' if code == 'en' else code + '/') for code in LOCALES}
 DIRECTORIES = {code: '/zion-app-network/directory-' + code + '.html' for code in LOCALES}
+DISCOVERY = {code: '/' + code + '/discovery/' for code in LOCALES}
 PAGES = {url: ROOT / ('' if code == 'en' else code) / 'index.html'
          for code, url in ROUTES.items()}
 ASSETS = {APP + 'assets/' + name: (ROOT / 'assets' / name, mime)
@@ -30,6 +31,11 @@ def files_only(route):
         if url.path in ASSETS:
             path, mime = ASSETS[url.path]
             route.fulfill(path=path, content_type=mime + '; charset=utf-8')
+            return
+        if url.path in DISCOVERY.values():
+            assert not url.query and request.post_data is None
+            code = next(code for code, path in DISCOVERY.items() if path == url.path)
+            route.fulfill(status=200, body=f'<!doctype html><html lang="{LOCALES[code]}"><h1 id="dq">Free Discovery fixture</h1></html>', content_type='text/html; charset=utf-8')
             return
         if url.path in DIRECTORIES.values():
             route.fulfill(status=200, body='Directory destination fixture', content_type='text/plain')
@@ -113,7 +119,37 @@ class OptimizerBrowserTests(unittest.TestCase):
             expect(back).to_be_focused()
             page.keyboard.press('Enter')
             expect(page).to_have_url(directory)
+            # Fresh entry keeps the existing navigation and scoring tests intact.
+            self.assertEqual(page.goto(PUBLIC + ROUTES[target]).status, 200)
+            expect(page.locator('#k')).to_have_value('')
+            expect(page.locator('#t')).to_have_value('')
+            expect(page.get_by_role('status')).to_have_text('')
+            discovery = PUBLIC + DISCOVERY[target] + '#dq'
+            link = page.locator('#free-discovery')
+            expect(link).to_have_attribute('lang', LOCALES[target])
+            expect(link).to_have_attribute('hreflang', LOCALES[target])
+            expect(link).to_have_attribute('href', discovery)
+            self.assertEqual(page.locator('footer a').evaluate_all('(as) => as.map(a => a.href)'), [
+                directory, 'https://github.com/Zion-support/seo-content-optimizer',
+                PUBLIC + '/ai-social-manager/', discovery,
+            ])
+            self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+            tab_to(page, link)
+            before_discovery = len(requests)
+            page.keyboard.press('Enter')
+            expect(page).to_have_url(discovery)
+            expect(page.locator('html')).to_have_attribute('lang', LOCALES[target])
+            expect(page.locator('#dq')).to_be_visible()
+            self.assertEqual(requests[before_discovery:], [('GET', PUBLIC + DISCOVERY[target])])
+            page.go_back()
+            expect(page).to_have_url(PUBLIC + ROUTES[target])
+            expect(page.locator('#k')).to_have_value('')
+            expect(page.locator('#t')).to_have_value('')
+            expect(page.get_by_role('status')).to_have_text('')
+            self.assertEqual(context.cookies(), [])
+            self.assertEqual(context.storage_state()['origins'], [])
             self.assertEqual(errors, [])
+            print(f'{LOCALES[target]} {width}px: native free Discovery GET-only keyboard roundtrip, blank source controls and score')
         finally:
             context.close()
 

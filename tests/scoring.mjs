@@ -60,6 +60,10 @@ for (const [locale, { page, lang, dir }] of Object.entries(locales)) {
     assert.ok(html.includes('id="out" role="status" aria-live="polite"'));
     assert.ok(html.includes('/zion-app-network/directory-' + locale + '.html" hreflang="' + lang + '"'));
     assert.doesNotMatch(html, /<form\b|\sonclick=/);
+    const discovery = 'https://ziontechgroup.com/' + locale + '/discovery/#dq';
+    assert.ok(html.includes('id="free-discovery" href="' + discovery + '" lang="' + lang + '" hreflang="' + lang + '"'));
+    assert.ok(source('README.md').includes(discovery));
+    assert.ok(source('README.md').includes(app + dir));
     for (const x of Object.values(locales)) {
       assert.ok(html.includes('hreflang="' + x.lang + '" href="' + app + x.dir + '">'));
       const href = (dir ? '../' : '') + (x.dir || (dir ? '' : './'));
